@@ -1,0 +1,5 @@
+Biblioteca privada (fora de site/).
+Coloque somente arquivos que voce tem direito de utilizar.
+Nome: ID do video do catalogo + .mp4, por exemplo ID_DE_11_CARACTERES.mp4.
+O servidor local reconhece arquivos MP4 aqui automaticamente.
+Nao publique esta pasta. Os downloads incompletos ficam em .parciais/.

@@ -1,0 +1,4 @@
+__pycache__/
+*.py[cod]
+midia/*
+!midia/LEIA-ME.txt
