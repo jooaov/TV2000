@@ -5,7 +5,8 @@ function embedURL(id,origin,offset=0,controls=false){
  if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw new Error('ID de vídeo inválido');
  const page=new URL(origin);if(!['http:','https:'].includes(page.protocol))throw new Error('Abra a TV por HTTP ou HTTPS.');
  const u=new URL('https://www.youtube.com/embed/'+id);
- const p={enablejsapi:'1',origin:page.origin,autoplay:'0',controls:controls?'1':'0',playsinline:'1',rel:'0',disablekb:controls?'0':'1',fs:controls?'1':'0',start:String(Math.max(0,Math.floor(offset)||0))};
+ // Retained to match the reference embed; YouTube currently ignores modestbranding.
+ const p={enablejsapi:'1',origin:page.origin,autoplay:'0',controls:controls?'1':'0',modestbranding:'1',playsinline:'1',rel:'0',disablekb:controls?'0':'1',fs:controls?'1':'0',start:String(Math.max(0,Math.floor(offset)||0))};
  for(const [k,v] of Object.entries(p))u.searchParams.set(k,v);
  return u.toString();
 }

@@ -43,6 +43,22 @@ class OfflineTests(unittest.TestCase):
         proc = subprocess.run([sys.executable, str(ROOT/'baixar-videos.py'), '--executar'], capture_output=True)
         self.assertEqual(proc.returncode, 2)
 
+    def test_channel_filter(self):
+        catalog = json.loads((ROOT / 'site/catalogo.json').read_text(encoding='utf-8'))
+        selected = downloader.selection(catalog, era=2000, channel='SBT')
+        self.assertTrue(selected)
+        self.assertTrue(all(v['channel'] == 'sbt' and v['era'] == 2000 for v in selected))
+        ads = downloader.selection(catalog, ads=True, channel='fox')
+        self.assertTrue(ads)
+        self.assertTrue(all(v['channel'] == 'fox' and v['category'] == 'ads' for v in ads))
+        script = str(ROOT / 'baixar-videos.py')
+        listing = subprocess.run([sys.executable, script, '--listar-canais'], capture_output=True, text=True)
+        self.assertEqual(listing.returncode, 0)
+        self.assertIn('sbt', listing.stdout)
+        invalid = subprocess.run([sys.executable, script, '--canal', 'inexistente'], capture_output=True, text=True)
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertIn('Canal desconhecido', invalid.stderr)
+
     def test_ranges_and_real_video(self):
         self.assertEqual(byte_range('bytes=-5', 100), (95, 99))
         self.assertEqual(byte_range('bytes=10-', 100), (10, 99))

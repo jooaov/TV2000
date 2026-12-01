@@ -15,14 +15,14 @@ def cap(v):
     return 360 if v['era'] == 1990 or v.get('category') == 'ads' else 480
 
 
-def selection(videos, era=None, ids=None, ads=False):
+def selection(videos, era=None, ids=None, ads=False, channel=None):
     if not isinstance(videos, list):
         raise ValueError('O catalogo deve ser uma lista JSON.')
     unique = {}
     for v in videos:
         if not isinstance(v, dict) or not isinstance(v.get('id'), str) or not ID.fullmatch(v['id']) or v.get('era') not in (1990, 2000):
             raise ValueError('Registro invalido no catalogo (ID ou decada).')
-        if (era and era != v['era']) or (ids and v['id'] not in ids) or (ads and v.get('category') != 'ads'):
+        if (era and era != v['era']) or (ids and v['id'] not in ids) or (ads and v.get('category') != 'ads') or (channel and v.get('channel', '').lower() != channel.lower()):
             continue
         if v['id'] not in unique or cap(v) < cap(unique[v['id']]):
             unique[v['id']] = v
@@ -103,13 +103,23 @@ def main(argv=None):
     p = argparse.ArgumentParser(description='Planejar ou baixar somente videos autorizados para a biblioteca privada da TV.')
     p.add_argument('--catalogo', type=Path, default=ROOT / 'site' / 'catalogo.json', help='JSON do catalogo (aceita exportacao do navegador)')
     p.add_argument('--era', type=int, choices=[1990, 2000])
+    p.add_argument('--canal', help='ID do canal no catalogo, por exemplo sbt ou fox')
+    p.add_argument('--listar-canais', action='store_true', help='Listar IDs de canais presentes no catalogo')
     p.add_argument('--id', action='append', help='ID autorizado (repita para selecionar varios)')
     p.add_argument('--comerciais', action='store_true', help='Somente intervalos')
     p.add_argument('--executar', action='store_true', help='Baixar os itens selecionados; sem esta opcao apenas lista')
     p.add_argument('--confirmar-autorizacao', action='store_true', help='Confirmo que todos os itens selecionados podem ser baixados conforme os termos e direitos aplicaveis')
     a = p.parse_args(argv)
     try:
-        videos = selection(json.loads(a.catalogo.read_text(encoding='utf-8-sig')), a.era, a.id, a.comerciais)
+        catalog = json.loads(a.catalogo.read_text(encoding='utf-8-sig'))
+        all_videos = selection(catalog)
+        channels = sorted({v.get('channel') for v in all_videos if isinstance(v.get('channel'), str) and v['channel']})
+        if a.listar_canais:
+            print('Canais no catalogo: ' + ', '.join(channels))
+            return 0
+        if a.canal and a.canal.lower() not in {channel.lower() for channel in channels}:
+            raise ValueError('Canal desconhecido. Canais no catalogo: ' + ', '.join(channels))
+        videos = selection(catalog, a.era, a.id, a.comerciais, a.canal)
     except (OSError, ValueError) as exc:
         p.error(str(exc))
     pending = [v for v in videos if not media_path(v['id'])]

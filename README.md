@@ -21,6 +21,7 @@ Use o iniciador do projeto: ele disponibiliza o catálogo e os vídeos locais. A
 - Comerciais completos entre programas, com opção de desativar ou pular os intervalos.
 - Chuvisco, filtro CRT e sons opcionais, além de favoritos, canal anterior, canal aleatório, volume e tela cheia.
 - Preferências e alterações do catálogo salvas no navegador.
+- Picture-in-Picture para vídeos locais: use o botão abaixo da TV. Em navegadores compatíveis com janela flutuante de documento, aparece uma moldura de TV; no modo nativo aparece somente o vídeo. Ao trocar de programa ou canal, abra a janela novamente.
 - Reprodução híbrida: primeiro o MP4 local do registro; na ausência ou falha, o YouTube e, para determinados erros, fontes alternativas cadastradas. Há também um modo somente local.
 
 O catálogo inicial possui 52 registros, incluindo 10 comerciais. Algumas emissoras têm pouco conteúdo ou estão vazias; a disponibilidade dos vídeos pode mudar.
@@ -70,6 +71,14 @@ py -3 baixar-videos.py --id ID_DO_VIDEO --executar --confirmar-autorizacao
 
 Pode repetir `--id` para selecionar vários vídeos, usar `--era 1990` ou `--era 2000`, `--comerciais`, e `--catalogo caminho.json` para um catálogo exportado. Sem filtros, o comando seleciona todo o catálogo. Arquivos concluídos são reaproveitados em execuções posteriores; evite executar dois downloads simultâneos na mesma pasta.
 
+Para baixar os vídeos cadastrados de um canal, por exemplo o SBT:
+
+```powershell
+py -3 baixar-videos.py --canal sbt --executar --confirmar-autorizacao
+```
+
+Use `py -3 baixar-videos.py --listar-canais` para ver os IDs disponíveis no catálogo. Para consultar o plano sem baixar, retire `--executar --confirmar-autorizacao`. O filtro seleciona os registros associados ao canal no catálogo, incluindo comerciais cadastrados para ele; pode ser combinado com `--era` e `--comerciais`. Canais temáticos usam o ID cadastrado nos registros, não a programação agregada exibida na TV.
+
 O script busca até 360p para anos 90 e comerciais, e até 480p para os demais programas dos anos 2000, preservando a proporção. Para os 52 registros originais, a estimativa intermediária é de 10,79 GB (aproximadamente 7,80 a 14,44 GB); reserve espaço adicional para arquivos temporários. Essa projeção usa durações e taxas estimadas, não tamanhos reais dos vídeos.
 
 ## Verificar fontes do YouTube
@@ -82,7 +91,7 @@ py -3 verificar-acervo.py
 py -3 verificar-acervo.py --buscar 'nome do programa episodio dublado'
 ```
 
-A verificação grava `site/disponibilidade.json` com os resultados para o Brasil. A pesquisa apenas lista candidatos: revise o episódio, idioma e autorização antes de cadastrá-los. Uma indicação de incorporação permitida não garante reprodução em todas as situações. Mantenha a chave fora dos arquivos públicos.
+A verificação grava `site/disponibilidade.json` com os resultados para o Brasil. A TV seleciona apenas arquivos locais ou fontes marcadas como incorporáveis em relatório com até 24 horas; fontes sem verificação, bloqueadas ou ausentes ficam fora da programação. Sem relatório válido, somente vídeos locais aparecem. Execute a verificação novamente quando o relatório expirar e recarregue a página. A pesquisa apenas lista candidatos: revise o episódio, idioma e autorização antes de cadastrá-los. Uma indicação de incorporação permitida não garante reprodução em todas as situações. Mantenha a chave fora dos arquivos públicos.
 
 Se um vídeo mostrar erro 101 ou 150, sua incorporação está bloqueada: use outra fonte autorizada ou um arquivo local autorizado. Para investigar falhas gerais, abra [o diagnóstico do player](http://127.0.0.1:8765/diagnostico.html) e teste o exemplo oficial. O YouTube pode exibir marca, avisos ou anúncios mesmo com seus controles desativados.
 

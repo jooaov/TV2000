@@ -23,3 +23,6 @@
 /* Local HTML5 video: no external player UI and no aspect ratio distortion. */
 #player-shell video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
 .crt-on #player-shell video.local-video{filter:contrast(1.1) saturate(.86) brightness(.94)}
+
+/* Enlarge local video to fill the CRT screen without stretching. */
+#screen.fill-screen #player-shell video.local-video{object-fit:cover}
